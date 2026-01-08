@@ -90,19 +90,23 @@ export default function LegalDocumentEditor() {
 
   // Calculate pagination based on content height
   useEffect(() => {
-    if (!contentRef.current) return
+    if (!contentRef.current || !editor) return
 
     const calculatePages = () => {
       const contentElement = contentRef.current
       if (!contentElement) return
 
+      // Get the editor content wrapper (ProseMirror)
+      const proseMirror = contentElement.querySelector('.ProseMirror')
+      if (!proseMirror) return
+
       // Get all direct children (paragraphs, headings, lists, etc.)
-      const children = Array.from(contentElement.children)
+      const children = Array.from(proseMirror.children)
       let currentPageHeight = 0
       let pages = 1
 
       // Remove existing page break markers
-      const existingBreaks = contentElement.querySelectorAll('.page-break-marker')
+      const existingBreaks = proseMirror.querySelectorAll('.page-break-marker')
       existingBreaks.forEach(el => el.remove())
 
       children.forEach((child, index) => {
@@ -116,7 +120,7 @@ export default function LegalDocumentEditor() {
           // Insert page break marker
           const pageBreak = document.createElement('div')
           pageBreak.className = 'page-break-marker'
-          pageBreak.setAttribute('data-page', pages)
+          pageBreak.setAttribute('data-page', pages + 1)
           child.parentNode.insertBefore(pageBreak, child)
           
           pages++
@@ -129,20 +133,44 @@ export default function LegalDocumentEditor() {
       setPageCount(pages)
     }
 
+    // Debounce function to avoid too many calculations
+    let timeoutId
+    const debouncedCalculate = () => {
+      clearTimeout(timeoutId)
+      timeoutId = setTimeout(calculatePages, 100)
+    }
+
+    // Listen to editor updates
+    const handleUpdate = () => {
+      debouncedCalculate()
+    }
+
+    if (editor) {
+      editor.on('update', handleUpdate)
+      editor.on('create', handleUpdate)
+    }
+
     // Use ResizeObserver for efficient updates
     const resizeObserver = new ResizeObserver(() => {
-      calculatePages()
+      debouncedCalculate()
     })
 
-    resizeObserver.observe(contentRef.current)
+    if (contentRef.current) {
+      resizeObserver.observe(contentRef.current)
+    }
 
-    // Initial calculation
-    calculatePages()
+    // Initial calculation with delay to ensure content is rendered
+    setTimeout(calculatePages, 500)
 
     return () => {
+      if (editor) {
+        editor.off('update', handleUpdate)
+        editor.off('create', handleUpdate)
+      }
       resizeObserver.disconnect()
+      clearTimeout(timeoutId)
     }
-  }, [editor?.state.doc])
+  }, [editor])
 
   const handlePrint = () => {
     window.print()

@@ -248,67 +248,84 @@ export default function LegalDocumentEditor() {
       {/* Editor Area */}
       <div className="py-8">
         <div className="max-w-6xl mx-auto px-4">
-          {/* Multi-Page Container */}
+          {/* Page Container with dynamic height based on page count */}
           <div 
             ref={editorRef}
-            className="editor-pages-container"
+            className="editor-container relative"
             style={{
               width: `${PAGE_WIDTH_PX}px`,
               margin: '0 auto',
             }}
           >
-            {/* Render pages based on page count */}
+            {/* Background page indicators */}
             {Array.from({ length: pageCount }, (_, pageIndex) => (
-              <div 
+              <div
                 key={pageIndex}
-                className="page bg-white shadow-lg mb-8 relative"
+                className="page-indicator"
                 style={{
+                  position: 'absolute',
+                  left: 0,
+                  top: `${pageIndex * (PAGE_HEIGHT_PX + 32)}px`,
                   width: `${PAGE_WIDTH_PX}px`,
                   height: `${PAGE_HEIGHT_PX}px`,
-                  padding: `${MARGIN_PX}px`,
+                  backgroundColor: 'white',
+                  boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)',
+                  pointerEvents: 'none',
+                  zIndex: 0,
                 }}
               >
-                {/* Page number indicator */}
-                <div className="absolute top-2 right-2 bg-blue-100 text-blue-700 px-2 py-1 rounded text-xs font-semibold print:hidden">
+                {/* Page number badge */}
+                <div 
+                  className="absolute top-2 right-2 bg-blue-100 text-blue-700 px-2 py-1 rounded text-xs font-semibold print:hidden"
+                  style={{ pointerEvents: 'none' }}
+                >
                   Page {pageIndex + 1}
                 </div>
-                
-                {/* Only render editor content in first page, others show overflow */}
-                {pageIndex === 0 && (
-                  <div 
-                    ref={contentRef}
-                    className="editor-content"
-                    style={{
-                      width: `${CONTENT_WIDTH_PX}px`,
-                      minHeight: `${CONTENT_HEIGHT_PX}px`,
-                    }}
-                  >
-                    <EditorContent editor={editor} />
-                  </div>
-                )}
-                
-                {/* For subsequent pages, show the content that overflows */}
-                {pageIndex > 0 && (
-                  <div 
-                    className="page-overflow-content"
-                    style={{
-                      width: `${CONTENT_WIDTH_PX}px`,
-                      height: `${CONTENT_HEIGHT_PX}px`,
-                      overflow: 'hidden',
-                      position: 'relative',
-                      marginTop: `-${pageIndex * PAGE_HEIGHT_PX}px`,
-                    }}
-                  >
-                    <div 
-                      style={{
-                        transform: `translateY(-${pageIndex * CONTENT_HEIGHT_PX}px)`,
-                        pointerEvents: 'none',
-                      }}
-                    >
-                      {/* This creates a visual representation of continued content */}
-                    </div>
-                  </div>
-                )}
+              </div>
+            ))}
+            
+            {/* Editor content layer */}
+            <div 
+              className="relative z-10"
+              style={{
+                padding: `${MARGIN_PX}px`,
+                minHeight: `${pageCount * (PAGE_HEIGHT_PX + 32) - 32}px`,
+              }}
+            >
+              <div 
+                ref={contentRef}
+                className="editor-content"
+                style={{
+                  width: `${CONTENT_WIDTH_PX}px`,
+                }}
+              >
+                <EditorContent editor={editor} />
+              </div>
+            </div>
+            
+            {/* Page break lines */}
+            {Array.from({ length: pageCount - 1 }, (_, i) => (
+              <div
+                key={`break-${i}`}
+                className="page-break-line print:hidden"
+                style={{
+                  position: 'absolute',
+                  left: MARGIN_PX,
+                  top: `${(i + 1) * (PAGE_HEIGHT_PX + 32) - 16}px`,
+                  width: CONTENT_WIDTH_PX,
+                  height: '2px',
+                  background: 'linear-gradient(to right, #3b82f6 0%, #3b82f6 50%, transparent 50%, transparent 100%)',
+                  backgroundSize: '20px 2px',
+                  zIndex: 20,
+                  pointerEvents: 'none',
+                }}
+              >
+                <div 
+                  className="absolute right-0 -top-5 bg-blue-600 text-white px-2 py-1 rounded text-xs font-semibold"
+                  style={{ pointerEvents: 'none' }}
+                >
+                  Page Break
+                </div>
               </div>
             ))}
           </div>

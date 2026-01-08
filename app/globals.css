@@ -166,28 +166,26 @@
     display: none !important;
   }
 
-  .editor-container {
+  .editor-pages-wrapper {
     width: 100% !important;
     margin: 0 !important;
     padding: 0 !important;
   }
 
-  .page-indicator {
+  .page-container {
     box-shadow: none !important;
     page-break-after: always;
     break-after: always;
     margin-bottom: 0 !important;
+    height: auto !important;
   }
 
-  .page-indicator:last-child {
+  .page-container:last-child {
     page-break-after: auto;
   }
 
-  .page-break-line {
-    display: none !important;
-  }
-
-  .editor-content {
+  .editor-content-wrapper,
+  .page-content-continuation {
     width: 100% !important;
   }
 
@@ -201,6 +199,76 @@
     orphans: 3;
     widows: 3;
   }
+}
+
+/* Page styling */
+.page-container {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.page-container:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1) !important;
+}
+
+/* Ensure proper text rendering in cloned content */
+.page-content-continuation .prose {
+  font-family: 'Georgia', serif;
+  font-size: 12pt;
+  line-height: 1.6;
+  color: #000;
+}
+
+.page-content-continuation .prose h1 {
+  font-size: 24pt;
+  font-weight: bold;
+  margin-top: 12pt;
+  margin-bottom: 6pt;
+  line-height: 1.3;
+}
+
+.page-content-continuation .prose h2 {
+  font-size: 18pt;
+  font-weight: bold;
+  margin-top: 10pt;
+  margin-bottom: 5pt;
+  line-height: 1.3;
+}
+
+.page-content-continuation .prose h3 {
+  font-size: 14pt;
+  font-weight: bold;
+  margin-top: 8pt;
+  margin-bottom: 4pt;
+  line-height: 1.3;
+}
+
+.page-content-continuation .prose p {
+  margin-top: 0;
+  margin-bottom: 12pt;
+}
+
+.page-content-continuation .prose ul,
+.page-content-continuation .prose ol {
+  padding-left: 24pt;
+  margin-top: 0;
+  margin-bottom: 12pt;
+}
+
+.page-content-continuation .prose li {
+  margin-bottom: 6pt;
+}
+
+.page-content-continuation .prose strong {
+  font-weight: bold;
+}
+
+.page-content-continuation .prose em {
+  font-style: italic;
+}
+
+.page-content-continuation .prose u {
+  text-decoration: underline;
 }
 
 /* Editor container styling */

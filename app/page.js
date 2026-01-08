@@ -50,6 +50,7 @@ export default function LegalDocumentEditor() {
         types: ['heading', 'paragraph'],
       }),
     ],
+    immediatelyRender: false,
     content: `
       <h1>Legal Document Editor</h1>
       <p>This is a professional legal document editor with real-time pagination that matches print output exactly.</p>

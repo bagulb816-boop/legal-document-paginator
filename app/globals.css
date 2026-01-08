@@ -166,34 +166,29 @@
     display: none !important;
   }
 
-  .editor-pages-container {
+  .editor-container {
     width: 100% !important;
     margin: 0 !important;
     padding: 0 !important;
   }
 
-  .page {
-    width: 100% !important;
+  .page-indicator {
     box-shadow: none !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    margin-bottom: 0 !important;
-    height: auto !important;
     page-break-after: always;
     break-after: always;
+    margin-bottom: 0 !important;
   }
 
-  .page:last-child {
+  .page-indicator:last-child {
     page-break-after: auto;
+  }
+
+  .page-break-line {
+    display: none !important;
   }
 
   .editor-content {
     width: 100% !important;
-    min-height: auto !important;
-  }
-
-  .page-overflow-content {
-    display: none;
   }
 
   /* Prevent awkward breaks */

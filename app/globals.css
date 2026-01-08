@@ -166,7 +166,7 @@
     display: none !important;
   }
 
-  .editor-container {
+  .editor-pages-container {
     width: 100% !important;
     margin: 0 !important;
     padding: 0 !important;
@@ -177,8 +177,14 @@
     box-shadow: none !important;
     padding: 0 !important;
     margin: 0 !important;
-    min-height: auto !important;
+    margin-bottom: 0 !important;
+    height: auto !important;
     page-break-after: always;
+    break-after: always;
+  }
+
+  .page:last-child {
+    page-break-after: auto;
   }
 
   .editor-content {
@@ -186,21 +192,14 @@
     min-height: auto !important;
   }
 
-  .page-break-marker {
-    page-break-before: always;
-    height: 0;
-    background: none;
-    margin: 0;
-    visibility: hidden;
-  }
-
-  .page-break-marker::before {
+  .page-overflow-content {
     display: none;
   }
 
   /* Prevent awkward breaks */
   h1, h2, h3 {
     page-break-after: avoid;
+    break-after: avoid;
   }
 
   p, li {

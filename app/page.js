@@ -100,36 +100,12 @@ export default function LegalDocumentEditor() {
       const proseMirror = contentElement.querySelector('.ProseMirror')
       if (!proseMirror) return
 
-      // Get all direct children (paragraphs, headings, lists, etc.)
-      const children = Array.from(proseMirror.children)
-      let currentPageHeight = 0
-      let pages = 1
-
-      // Remove existing page break markers
-      const existingBreaks = proseMirror.querySelectorAll('.page-break-marker')
-      existingBreaks.forEach(el => el.remove())
-
-      children.forEach((child, index) => {
-        // Skip page break markers
-        if (child.classList.contains('page-break-marker')) return
-
-        const childHeight = child.offsetHeight
-        
-        // Check if adding this element exceeds page height
-        if (currentPageHeight + childHeight > CONTENT_HEIGHT_PX && currentPageHeight > 0) {
-          // Insert page break marker
-          const pageBreak = document.createElement('div')
-          pageBreak.className = 'page-break-marker'
-          pageBreak.setAttribute('data-page', pages + 1)
-          child.parentNode.insertBefore(pageBreak, child)
-          
-          pages++
-          currentPageHeight = childHeight
-        } else {
-          currentPageHeight += childHeight
-        }
-      })
-
+      // Calculate total content height
+      const totalHeight = proseMirror.scrollHeight
+      
+      // Calculate number of pages based on content height
+      const pages = Math.max(1, Math.ceil(totalHeight / CONTENT_HEIGHT_PX))
+      
       setPageCount(pages)
     }
 

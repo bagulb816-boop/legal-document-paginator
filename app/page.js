@@ -246,85 +246,85 @@ export default function LegalDocumentEditor() {
       </div>
 
       {/* Editor Area */}
-      <div className="py-8">
+      <div className="py-8 bg-gray-100 min-h-screen">
         <div className="max-w-6xl mx-auto px-4">
-          {/* Page Container with dynamic height based on page count */}
+          {/* Render separate pages with gaps */}
           <div 
             ref={editorRef}
-            className="editor-container relative"
+            className="editor-pages-wrapper"
             style={{
               width: `${PAGE_WIDTH_PX}px`,
               margin: '0 auto',
             }}
           >
-            {/* Background page indicators */}
             {Array.from({ length: pageCount }, (_, pageIndex) => (
               <div
                 key={pageIndex}
-                className="page-indicator"
+                className="page-container mb-8"
                 style={{
-                  position: 'absolute',
-                  left: 0,
-                  top: `${pageIndex * (PAGE_HEIGHT_PX + 32)}px`,
                   width: `${PAGE_WIDTH_PX}px`,
                   height: `${PAGE_HEIGHT_PX}px`,
                   backgroundColor: 'white',
                   boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)',
-                  pointerEvents: 'none',
-                  zIndex: 0,
+                  position: 'relative',
+                  overflow: 'hidden',
                 }}
               >
                 {/* Page number badge */}
                 <div 
-                  className="absolute top-2 right-2 bg-blue-100 text-blue-700 px-2 py-1 rounded text-xs font-semibold print:hidden"
-                  style={{ pointerEvents: 'none' }}
+                  className="absolute top-2 right-2 bg-blue-100 text-blue-700 px-3 py-1 rounded text-xs font-semibold print:hidden z-50"
                 >
                   Page {pageIndex + 1}
                 </div>
-              </div>
-            ))}
-            
-            {/* Editor content layer */}
-            <div 
-              className="relative z-10"
-              style={{
-                padding: `${MARGIN_PX}px`,
-                minHeight: `${pageCount * (PAGE_HEIGHT_PX + 32) - 32}px`,
-              }}
-            >
-              <div 
-                ref={contentRef}
-                className="editor-content"
-                style={{
-                  width: `${CONTENT_WIDTH_PX}px`,
-                }}
-              >
-                <EditorContent editor={editor} />
-              </div>
-            </div>
-            
-            {/* Page break lines */}
-            {Array.from({ length: pageCount - 1 }, (_, i) => (
-              <div
-                key={`break-${i}`}
-                className="page-break-line print:hidden"
-                style={{
-                  position: 'absolute',
-                  left: MARGIN_PX,
-                  top: `${(i + 1) * (PAGE_HEIGHT_PX + 32) - 16}px`,
-                  width: CONTENT_WIDTH_PX,
-                  height: '2px',
-                  background: 'linear-gradient(to right, #3b82f6 0%, #3b82f6 50%, transparent 50%, transparent 100%)',
-                  backgroundSize: '20px 2px',
-                  zIndex: 20,
-                  pointerEvents: 'none',
-                }}
-              >
-                <div 
-                  className="absolute right-0 -top-5 bg-blue-600 text-white px-2 py-1 rounded text-xs font-semibold"
-                  style={{ pointerEvents: 'none' }}
+                
+                {/* Page content with clipping */}
+                <div
+                  style={{
+                    padding: `${MARGIN_PX}px`,
+                    height: `${PAGE_HEIGHT_PX}px`,
+                    overflow: 'hidden',
+                    position: 'relative',
+                  }}
                 >
-                  Page Break
+                  {/* Only render editor in first page, for others show clipped content */}
+                  {pageIndex === 0 ? (
+                    <div 
+                      ref={contentRef}
+                      className="editor-content-wrapper"
+                      style={{
+                        width: `${CONTENT_WIDTH_PX}px`,
+                        height: `${CONTENT_HEIGHT_PX}px`,
+                        overflow: 'visible',
+                      }}
+                    >
+                      <EditorContent editor={editor} />
+                    </div>
+                  ) : (
+                    <div
+                      className="page-content-continuation"
+                      style={{
+                        width: `${CONTENT_WIDTH_PX}px`,
+                        height: `${CONTENT_HEIGHT_PX}px`,
+                        overflow: 'hidden',
+                        position: 'relative',
+                      }}
+                    >
+                      {/* Clone of editor content, shifted up to show continuation */}
+                      <div
+                        style={{
+                          position: 'absolute',
+                          top: `-${pageIndex * CONTENT_HEIGHT_PX}px`,
+                          left: 0,
+                          width: `${CONTENT_WIDTH_PX}px`,
+                          pointerEvents: 'none',
+                        }}
+                        dangerouslySetInnerHTML={{
+                          __html: editor?.getHTML() || ''
+                        }}
+                        className="prose prose-sm"
+                      />
+                    </div>
+                  )}
                 </div>
               </div>
             ))}

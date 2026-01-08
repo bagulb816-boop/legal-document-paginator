@@ -159,7 +159,7 @@ export default function LegalDocumentEditor() {
   return (
     <div className="min-h-screen bg-gray-100">
       {/* Toolbar */}
-      <div className="bg-white border-b border-gray-200 sticky top-0 z-10 shadow-sm print:hidden">
+      <div className="bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm print:hidden">
         <div className="max-w-6xl mx-auto px-4 py-3">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
